@@ -1,0 +1,39 @@
+name: Build Tiny Tasks APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract Tiny Tasks
+        run: |
+          unzip -q tiny-tasks-android-ready.zip
+          cd tiny
+          npm install
+          npx cap add android
+
+      - name: Build web app
+        working-directory: ./tiny
+        run: npm run build
+
+      - name: Sync Capacitor
+        working-directory: ./tiny
+        run: npx cap sync android
+
+      - name: Build APK
+        working-directory: ./tiny/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tiny-Tasks-APK
+          path: tiny/android/app/build/outputs/apk/debug/app-debug.apk
